@@ -191,7 +191,9 @@ def rank(snapshot):
 def find_input():
     if len(sys.argv) > 1:
         return sys.argv[1]
-    d = "/input"
+    # The harness mounts the case at /input under Docker; under the
+    # process driver the same mount is exposed through MAKEFUN_INPUT_DIR.
+    d = os.environ.get("MAKEFUN_INPUT_DIR", "/input")
     if os.path.isdir(d):
         names = sorted(os.listdir(d))
         ins = [n for n in names if n.endswith(".in")]
@@ -199,7 +201,7 @@ def find_input():
             return os.path.join(d, ins[0])
         if names:
             return os.path.join(d, names[0])
-    return "/input/input.in"
+    return os.path.join(d, "input.in")
 
 
 def find_output(in_path):
@@ -207,7 +209,8 @@ def find_output(in_path):
         return sys.argv[2]
     base = os.path.basename(in_path)
     stem = base[:-3] if base.endswith(".in") else base
-    return os.path.join("/output", stem + ".out")
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+    return os.path.join(out_dir, stem + ".out")
 
 
 def main():
